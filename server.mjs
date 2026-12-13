@@ -21,7 +21,8 @@ const cfg = {
   fallbackModels: (process.env.GONKA_FALLBACK_MODEL ?? "").split(",").map((m) => m.trim()).filter(Boolean),
   ratePerHour: Number(process.env.RATE_LIMIT_PER_HOUR ?? 30),
   trustProxy: process.env.TRUST_PROXY === "1",
-  timeoutMs: Number(process.env.UPSTREAM_TIMEOUT_MS ?? 120_000),
+  // per model: a model that is silent this long is skipped for the next one
+  timeoutMs: Number(process.env.UPSTREAM_TIMEOUT_MS ?? 50_000),
   busyRetries: Number(process.env.BUSY_RETRIES ?? 3),
   maxTokens: Number(process.env.MAX_OUTPUT_TOKENS ?? 2500),
 };
@@ -150,6 +151,7 @@ async function callModel(messages) {
       body.chat_template_kwargs = { enable_thinking: false, thinking: false };
     }
     let res;
+    let data = null;
     try {
       res = await fetch(`${cfg.baseUrl}/chat/completions`, {
         method: "POST",
@@ -157,13 +159,20 @@ async function callModel(messages) {
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${cfg.apiKey}` },
         body: JSON.stringify(body),
       });
+      if (res.ok) data = await res.json(); // the body can time out too
     } catch (e) {
-      throw Object.assign(new Error(e.message), { userMessage: e.name === "TimeoutError" ? "No answer in time. Try again." : "Can't reach the model API." });
+      if (e.name === "TimeoutError" || e.name === "AbortError") {
+        // a queued or slow model: try the next one instead of waiting forever
+        if (idx < models.length - 1) {
+          console.error(`${model} gave no answer in ${cfg.timeoutMs / 1000}s; asking ${models[idx + 1]} instead`);
+          idx++;
+          continue;
+        }
+        throw Object.assign(new Error(`${model} timed out`), { userMessage: "The models are too slow right now. Try again in a minute; this planet is still here to ride." });
+      }
+      throw Object.assign(new Error(e.message), { userMessage: "Can't reach the model API." });
     }
-    if (res.ok) {
-      const data = await res.json();
-      return { content: data.choices?.[0]?.message?.content ?? "", usage: data.usage ?? null, model };
-    }
+    if (data) return { content: data.choices?.[0]?.message?.content ?? "", usage: data.usage ?? null, model };
     const detail = (await res.text().catch(() => "")).slice(0, 500);
     console.error(`upstream ${res.status} (attempt ${attempt}, ${model}): ${detail}`);
     let code = "";
@@ -190,7 +199,7 @@ async function callModel(messages) {
     }
     reason = String(reason).split(/(?<=\.)\s/)[0];
     const userMessage =
-      busy ? "Every model is busy right now. Try again in a minute."
+      busy ? "Every model on the broker is busy right now. Try again in a minute; this planet is still here to ride."
       : res.status === 429 ? "Too many requests to the model. Try again in a minute."
       : res.status === 402 ? "The token purse is empty."
       : `The model API returned ${res.status}${reason ? `: ${reason}` : ""}.`;
