@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Tiny Planet Courier</title>
+  <meta name="description" content="Describe a planet in one sentence; a Gonka model builds it. Then ride a bicycle around it delivering parcels between its villages.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/js/main.js"></script>
+</head>
+<body>
+  <canvas id="scene" aria-label="A tiny planet"></canvas>
+
+  <header class="card planet">
+    <h1 id="planet-name">Tiny Planet</h1>
+    <p id="planet-tagline"></p>
+    <button type="button" class="link" id="share">Share this planet</button>
+  </header>
+
+  <section class="card tasks">
+    <div class="shift">
+      <div><b id="clock">3:00</b><span>to sundown</span></div>
+      <div><b id="coins">0</b><span>coins</span></div>
+      <div><b id="delivered">0</b><span>delivered</span></div>
+      <div><b id="best">–</b><span>best</span></div>
+    </div>
+    <h2>Next orders</h2>
+    <ol id="tasks"></ol>
+  </section>
+
+  <div class="task">
+    <div class="compass"><span id="arrow">▲</span></div>
+    <div>
+      <p id="task"></p>
+      <p class="dist" id="dist"></p>
+    </div>
+  </div>
+
+  <div class="bubble" id="bubble" hidden>
+    <b id="who"></b>
+    <p id="line"></p>
+  </div>
+
+  <form class="make" id="make">
+    <input id="prompt" maxlength="200" placeholder="Describe a planet: a frozen moon with ice spires and two fishing villages…" autocomplete="off">
+    <button id="make-btn" type="submit">Make planet</button>
+    <div class="ideas" id="ideas">
+      <button type="button">Autumn forest planet with a lake and a windmill village</button>
+      <button type="button">Red desert with cactus canyons at golden hour</button>
+      <button type="button">Snowy pine mountains at night</button>
+      <button type="button">Candy-coloured mushroom world</button>
+    </div>
+    <p class="usage" id="usage"></p>
+  </form>
+
+  <p class="keys">W/↑ ride · S/↓ brake · A D/← → steer · scroll to zoom<br>Roads are fast, grass is slow. Tips shrink while you ride and when you bump into things.</p>
+  <div class="touch">
+    <button type="button" id="t-left" aria-label="Steer left">◀</button>
+    <button type="button" id="t-right" aria-label="Steer right">▶</button>
+    <button type="button" id="t-brake" aria-label="Brake">■</button>
+    <button type="button" id="t-go" aria-label="Ride">▲</button>
+  </div>
+
+  <div class="wait" id="wait" hidden>
+    <div class="card"><b>Shaping your planet…</b><span id="wait-s">0s</span><small>A Gonka model is choosing the land, the weather, the villages and their parcels.</small></div>
+  </div>
+
+  <div class="pop" id="pop" hidden></div>
+
+  <div class="end" id="end" hidden>
+    <div class="card">
+      <h2>Sundown on <span id="end-planet"></span></h2>
+      <p><b id="end-delivered"></b> parcels delivered, <b id="end-coins"></b> coins in tips.</p>
+      <p class="record" id="end-best"></p>
+      <button type="button" id="again">Another shift</button>
+      <p class="hint">Or describe a new planet below.</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+</body>
+</html>

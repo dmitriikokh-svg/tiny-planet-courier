@@ -1,0 +1,147 @@
+:root {
+  --ink: #1d1f24;
+  --card: rgba(255, 252, 245, 0.9);
+  --line: rgba(29, 31, 36, 0.12);
+  --pick: #f2b705;
+  --drop: #2f9e4f;
+  --font: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #9cc7e8; font: 15px/1.4 var(--font); color: var(--ink); }
+#scene { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; touch-action: none; }
+button { font: inherit; cursor: pointer; color: inherit; }
+
+.card {
+  background: var(--card);
+  backdrop-filter: blur(8px);
+  border-radius: 14px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+}
+.planet { position: fixed; top: 14px; left: 14px; max-width: 330px; padding: 12px 16px; }
+.planet h1 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
+.planet p { margin: 4px 0 6px; font-size: 13px; color: #4a4d55; }
+.link { background: none; border: 0; padding: 0; font-size: 12px; text-decoration: underline; color: #4a4d55; }
+
+.tasks { position: fixed; top: 14px; right: 14px; width: 290px; padding: 10px 14px; }
+.tasks h2 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #6a6d75; }
+.tasks ol { margin: 0; padding-left: 20px; font-size: 13px; }
+.tasks li { padding: 2px 0; color: #8a8d95; }
+.tasks li.now { color: var(--ink); font-weight: 600; }
+.tasks li.done { color: var(--drop); text-decoration: line-through; }
+.shift { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 2px 0 10px; text-align: center; }
+.shift b { display: block; font-size: 20px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.shift span { font-size: 10px; color: #6a6d75; }
+#clock.late { color: #d9452e; }
+.pop { position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%); font-size: 26px; font-weight: 800; color: #d9452e; text-shadow: 0 2px 0 #fff, 0 0 12px rgba(255,255,255,0.8); pointer-events: none; animation: bump 0.9s ease-out forwards; }
+@keyframes bump { from { transform: translate(-50%, -30%) scale(0.7); opacity: 1; } to { transform: translate(-50%, -120%) scale(1.1); opacity: 0; } }
+.end .record { font-size: 13px; color: #2f9e4f; font-weight: 600; }
+
+.task {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--ink);
+  color: #fff;
+  padding: 8px 18px 8px 8px;
+  border-radius: 999px;
+  max-width: min(520px, calc(100vw - 720px));
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.2);
+}
+.task p { margin: 0; font-size: 14px; font-weight: 600; }
+.task .dist { font-size: 12px; font-weight: 400; opacity: 0.7; }
+.compass { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--pick); flex: none; }
+.task:has(#task[data-phase="deliver"]) .compass { background: var(--drop); }
+#arrow { display: block; font-size: 20px; line-height: 1; color: var(--ink); transition: transform 0.1s linear; }
+
+.bubble {
+  position: fixed;
+  left: 50%;
+  bottom: 150px;
+  transform: translateX(-50%);
+  max-width: min(520px, 90vw);
+  background: #fff;
+  border-radius: 16px;
+  padding: 12px 18px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  animation: pop 0.25s ease-out;
+}
+.bubble b { font-size: 12px; color: #6a6d75; }
+.bubble p { margin: 2px 0 0; font-size: 17px; }
+@keyframes pop { from { transform: translate(-50%, 10px); opacity: 0; } }
+
+.make { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(720px, calc(100vw - 28px)); display: flex; flex-wrap: wrap; gap: 8px; }
+.make input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+  outline: none;
+}
+.make input:focus { box-shadow: 0 0 0 3px var(--pick), 0 6px 24px rgba(0, 0, 0, 0.12); }
+#make-btn { border: 0; border-radius: 999px; padding: 0 20px; background: var(--ink); color: #fff; font-weight: 700; }
+#make-btn:disabled { opacity: 0.5; }
+.ideas { width: 100%; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.ideas button { flex: none; border: 0; border-radius: 999px; padding: 5px 12px; font-size: 12px; background: rgba(255, 255, 255, 0.75); }
+.ideas button:hover { background: #fff; }
+.usage { width: 100%; margin: 0; text-align: center; font-size: 11px; color: rgba(29, 31, 36, 0.65); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); }
+
+.keys { position: fixed; left: 14px; bottom: 14px; margin: 0; font-size: 12px; color: rgba(29, 31, 36, 0.7); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); }
+.touch { display: none; }
+
+.wait, .end { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(20, 22, 28, 0.25); }
+.wait .card, .end .card { padding: 20px 26px; text-align: center; max-width: 360px; display: flex; flex-direction: column; gap: 6px; }
+.wait span { font-size: 28px; font-weight: 700; }
+.wait small { color: #5a5d65; }
+.end h2 { margin: 0; font-size: 26px; }
+.end p { margin: 0; }
+.end button { margin-top: 8px; border: 0; border-radius: 999px; padding: 10px 20px; background: var(--ink); color: #fff; font-weight: 700; }
+.end .hint { font-size: 12px; color: #6a6d75; }
+
+.toast { position: fixed; left: 50%; top: 80px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 8px 14px; border-radius: 10px; font-size: 13px; max-width: 90vw; }
+
+@media (max-width: 1100px) {
+  .task { top: auto; bottom: 150px; max-width: calc(100vw - 28px); }
+  .bubble { bottom: 210px; }
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .tasks { display: block !important; top: auto; bottom: 150px; right: 14px; width: auto; padding: 6px 10px; }
+  .tasks h2, .tasks ol { display: none; }
+  .shift { margin: 0; gap: 10px; }
+  .shift b { font-size: 16px; }
+  .planet { max-width: calc(100vw - 28px); padding: 8px 12px; }
+  .planet h1 { font-size: 17px; }
+  .planet p { display: none; }
+  .keys { display: none; }
+  .task { top: 70px; bottom: auto; }
+  .bubble { top: 130px; bottom: auto; }
+  .make input { font-size: 16px; } /* no zoom-on-focus on iOS */
+  .usage { display: none; }
+  .ideas { display: none; }
+  .touch { display: block; }
+  .touch button {
+    position: fixed;
+    bottom: 76px;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: 0;
+    background: rgba(255, 255, 255, 0.75);
+    font-size: 22px;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+  #t-left { left: 14px; }
+  #t-right { left: 88px; }
+  #t-brake { right: 88px; }
+  #t-go { right: 14px; background: rgba(242, 183, 5, 0.9); }
+}
